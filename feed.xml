@@ -5,7 +5,7 @@
   <link href="https://ajajodia.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://ajajodia.github.io/" rel="alternate" type="text/html"/>
   <id>https://ajajodia.github.io/</id>
-  <updated>2026-11-29T21:50:09Z</updated>
+  <updated>2026-12-01T21:44:26Z</updated>
   
   <author>
     <name>Anu Jajodia</name>
@@ -15,9 +15,76 @@
 
   
   <entry>
+    <title>imprecise-probabilities</title>
+    <link href="https://ajajodia.github.io/notes/in_progress/Imprecise-Probabilities/" rel="alternate" type="text/html"/>
+    <id>https://ajajodia.github.io/notes/in_progress/Imprecise-Probabilities/</id>
+    <published>2026-12-01T21:44:26Z</published>
+    <updated>2026-12-01T21:44:26Z</updated>
+    
+    <content type="html"><![CDATA[<p>A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that he recommended I read over the summer, made me think about the war in Iraq. These are basically reading notes and lecture notes, specifically how they slot into the overall &ldquo;decision-making under uncertainty&rdquo; framework in my head.</p>
+<h3 id="known-unknowns-and-inference">&ldquo;Known Unknowns&rdquo; and Inference<a class="header-anchor" href="#known-unknowns-and-inference" title="Link to this section">#</a></h3>
+<p>Donald Rumsfeld made the following statement at a DoD briefing in 2002:</p>
+<blockquote>
+<p>Reports that say that something hasn&rsquo;t happened are always interesting to me, because as we know, there are known knowns; there are things we know we know. We also know there are known unknowns; that is to say we know there are some things we do not know. But there are also unknown unknowns—the ones we don&rsquo;t know we don&rsquo;t know. And if one looks throughout the history of our country and other free countries, it is the latter category that tends to be the difficult ones.</p>
+</blockquote>
+<p>While maybe not convincing enough to justify a war in Iraq, Rumsfeld&rsquo;s quote rings true in statistics, economics, psychology, really any field that has to contend with uncertainty in inference (basically any field that uses statistics in some way, plus philosophy).</p>
+<p>There are lots of things we don&rsquo;t know in decision-making. Under this uncertainty, many people appeal to probability, even subconsciously, to help them out. If I&rsquo;m reasonably sure that it&rsquo;s going to rain today, I&rsquo;ll pack an umbrella. I don&rsquo;t know for sure that it will or won&rsquo;t rain, but I can make a guess&mdash;based on the sky, the weather app, a gut feeling&mdash;that it will. <em>Subjective probability</em> is defined by some personal degree of belief in the outcome of an event. For statisticians, this usually means applying Bayes&rsquo; Rule. Starting with a <em>prior</em> distribution over an outcome, we update with data and obtain a <em>posterior</em> distribution. Bayes&rsquo; Rule is valid regardless of the subjectivity of the event, but it&rsquo;s the common framework for implementing subjectivity.</p>
+<h3 id="axioms-in-subjective-probability">Axioms in Subjective Probability<a class="header-anchor" href="#axioms-in-subjective-probability" title="Link to this section">#</a></h3>
+<p>If it isn&rsquo;t Bayes&rsquo;, what is subjective probability? Avid gambler and economist (Venn diagram?) Frank Ramsey (and his Italian Leibniz Bruno de Finetti) tried to answer this question rigorously in 1926 with betting. Putting it plainly, Ramsey argued that subjective probability is synonymous with betting coherently. In hindsight, it&rsquo;s obvious. Betting games are the canonical example of expectation for high schoolers and undergrads. Rationally, no one plays games they expect to lose. Formalization of rational subjective probability, though, comes with all sorts of externalities.</p>
+<p>Pawitan and Lee (2024) give two statements formalizing Ramsey and de Finetti&rsquo;s thinking, the first being the coherency axiom:</p>
+<blockquote>
+<p>No rational person will make a betting strategy that is guaranteed to lose money.</p>
+</blockquote>
+<p>This is the obvious part. The less-obvious part is the result:</p>
+<blockquote>
+<p>A betting strategy is coherent if and only if it follows the axioms of (finitely additive) probability.</p>
+</blockquote>
+<p>Known as the Ramsey-de Finetti Theorem, this is a stronger result. We can show this in the following way, also from P&amp;L. For an event G, we might think about a bookie setting the price of tickets for events G and not G, respectively $\alpha$ and $\beta$. They are willing to buy and sell at those prices. Then we have the expectation from buying both tickets (or the opposite from selling):
+$$
+(1-\alpha)\mathbb{P}(G) - \alpha\mathbb{P}(G^c) + (1 - \beta)\mathbb{P}(G^c) - \beta\mathbb{P}(G)
+$$
+which reduces to $1 - \alpha - \beta$ . If the tickets are priced higher than 1, then we sell tickets. If they&rsquo;re less, we buy tickets. This is the &ldquo;Dutch Book&rdquo;. The bookie is going to lose money if $\alpha + \beta \neq 1$. The prices are literally subjective probabilities and, as shown through this rational betting process, must satisfy additivity. </p>
+<p>Jonathan Lafky, one of my economics professors at Carleton College, has a great example of where this matters in publishing. He says that when he wants to know what to expect with publication outcomes, he thinks about a bet over the possibilities: reject or accept. Knowing that his initial judgments might not be reasonable, he tweaks his probabilities until they respect coherency. In that way, the coherency axiom isn&rsquo;t just a way to understand the decision-making of others, it&rsquo;s also a tool that we can take advantage of when making our own decisions.</p>
+<p>Finally, Savage&rsquo;s Decision Theory fully codifies the relationship between probability and utility, giving the following relation for the expected utility $\mathcal{U}(\mathbf{f})$, where $\mathbf{f}$ is an act (a decision) and $S$ is the set of possible events.</p>
+<p>$$
+\mathcal{U}(\mathbf{f}) = \int_S u (f(s))d\mathbb{P}(s)
+$$
+There are a few necessary axioms for an agent to make rational decisions in this way, but then Savage says that their behavior (decision of $\mathbf{f}$) maximizes expected utility.</p>
+<h3 id="rumsfelds-matrix">Rumsfeld&rsquo;s Matrix<a class="header-anchor" href="#rumsfelds-matrix" title="Link to this section">#</a></h3>
+<p>Even subjective probabilities have their limits, though. Rumsfeld&rsquo;s matrix outlines four quadrants. &ldquo;Known knowns&rdquo; are the easiest to accept at first but actually kind of strange if you think about them. If we take something to be known and we are able to reflect on that knowledge, then we often get back to something we don&rsquo;t know. Philosophy of science has a wealth of takes on how to &ldquo;know&rdquo;, but that&rsquo;s not really the point. Hume&rsquo;s argument is usually good enough for me:</p>
+<blockquote>
+<p>In reality, all arguments from experience are founded on the similarity which we discover among natural objects, and&hellip;from causes which appear similar we expect similar effects. This is the sum of all our experimental conclusions.</p>
+</blockquote>
+<p>All of the things that Rumsfeld could be talking about as &ldquo;known knowns&rdquo; are  subject to Hume&rsquo;s argument, though Hume does admit that he proposed &ldquo;this question&hellip;as much for the sake of information, as with an intention of raising difficulties&rdquo;. It&rsquo;s definitely in the realm of an &ldquo;edgy&rdquo; adolescent devil&rsquo;s advocate argument, but it rings true in general.</p>
+<p>&ldquo;Known unknowns&rdquo; are surprisingly simple. Knowing about the limits in our current knowledge defines Kuhn&rsquo;s normal science. People do normal science to expand the reaches of knowledge into the regions that are supported by theory but not empirical results. It&rsquo;s only when the results are unexplained by existing theory that we break through into the real &ldquo;unknown unknowns&rdquo;, the things we didn&rsquo;t even think to theorize about. &ldquo;Known unknowns&rdquo; maps well onto probability, where parameterizing a distribution gives us a reasonable shape over results, but not the results themselves. This especially rings true in applications of Bayes, where posterior distributions can be theorized to exist and reasonably will have a certain shape, but often do not even have closed form solutions. Treading into the &ldquo;known unknown&rdquo; via Markov Chain Monte Carlo is how we recover understanding about the distribution as a whole.</p>
+<p>&ldquo;Unknown knowns&rdquo; is perhaps the weakest of Rumsfeld&rsquo;s quadrants. It&rsquo;s implied, but he doesn&rsquo;t even deign to mention it in his address. That lets us speculate about what an &ldquo;unknown known&rdquo; could be. It should surely be some kind of knowledge which is hidden to us but that we do have. Some of the recent LLM proofs which merely combine existing results from different parts of the math world are maybe examples of this. Before the LLM made the connection, the validity of the unproven theorem was certainly true. That&rsquo;s true of all theorems which are eventually proven. What changes is our view onto the validity. Without new knowledge&mdash;invention of a novel approach, observation of a new phenomenon, or even proven applications of existing work&mdash;the theorem was already true. Alternatively, any Schrödinger-esque ideas.</p>
+<p>Finally, &ldquo;unknown unknowns&rdquo;, which I touched on before. For me unknown unknowns represent things that are inaccessible to us both empirically and conceptually. We can&rsquo;t even imagine the things that could be. Like Rumsfeld says, that&rsquo;s where it gets a little tricky. Science doesn&rsquo;t see moments like Einstein&rsquo;s Theory of Relativity often, because this sort of even knocks down the establishment. No one wants to be the person who, upon the revelation of a new theory, has their whole work blown up. In some ways, though, the new stuff can mix with the old. Engineers don&rsquo;t calculate the time dilation when they make a new engine, they just use good old Newtonian mechanics.</p>
+<h3 id="imprecise-probabilities">Imprecise Probabilities<a class="header-anchor" href="#imprecise-probabilities" title="Link to this section">#</a></h3>
+<p>Where do imprecise probabilities fit into all of this? Well first, it might be good to define them. Imprecise probabilities are not defined, like normal probabilities, as a single number for each event. Instead, they are given in the form of a &ldquo;credal set&rdquo;. Formally, a credal set is a set of probability measures for an event or random variable. For the outcome of a single event $G$ , you could imagine
+$$
+    \{\mathcal{P_1}(G), \mathcal{P_2}(G), \ldots, \mathcal{P_n}(G) \}
+$$
+However, this is a bit of a simplification, because it could be that the set is continuous and thus uncountable. Let&rsquo;s not get too much into it. If the set is closed and convex, then people often talk about its maximum and minimum, since they fully define the set. They tell us a lot about the decision making process. For the probability of the positive outcome of bet, the minimum gives us a lower bound on the expectation of the bet. Likewise, the maximum gives us an upper bound. </p>
+<p>Importantly, though, to connect back to Ramsey and de Finetti, part of the point is that we don&rsquo;t have any preference or knowledge over the credal set. In describing the behavior of agents and in our own decision-making, sometimes we just don&rsquo;t know about the probability of an event, subjective or otherwise. Consider the following bet, known as the Ellsberg Paradox. We have an urn with 90 balls in it. 30 of those balls are red. The remaining 60 balls are blue and green, but <strong>we don&rsquo;t know how many of each there are.</strong> Then, Ellsberg asks us to consider two possible bets on the color of the next ball pulled from the urn.</p>
+<p>1) Bet A: we win $100 if it's red. $\mathbb{P}(\text{Red}) = \frac{1}{3}$ with certainty.
+2) Bet B: we win $100 dollars if it's blue. $\mathbb{P}(\text{Blue}) = ?$ </p>
+<p>Knowing what we know about imprecise probabilities, $\mathbb{P}(\text{Blue})$ can be described as belonging to the credal set describing the blue ball event. In this case, the credal set is the closed interval $[0, \frac{2}{3}]$. This situation cannot be reduced in any way to a subjective probability by applying Ramsey-de Finetti, since a rational agent has no information over possible probabilities. They wouldn&rsquo;t be able to rationally compare the bets or construct a Dutch Book.</p>
+<p>Ok let&rsquo;s step back a bit. You might argue that there still remains a preference over these two bets. After all, why wouldn&rsquo;t I simply take Bet A and have certainty over my expectation. Well for one, taking Bet A over Bet B implies higher utility, while the utility is unknown. It discounts any possibility that $\mathbb{P}(\text{Blue})$ is greater than $\frac{1}{3}$. <strong>You&rsquo;re not crazy, though.</strong> In experimentation, people do prefer Bet A. Economists formalize this through risk aversion functions, but that&rsquo;s not baked into imprecise probabilities. Without adding assumptions, agents can work off of the minimum and maximum, which definitely explains the behavior of people in this case. With a minimum expected return from Bet A of $33.33 (roughly) and a minimum expected return from Bet B of $0, a preference is obvious.</p>
+<p>Imprecise probabilities give a satisfying conclusion to the extent of Rumsfeld&rsquo;s matrix. We just need to find an ordering of &ldquo;unknownness&rdquo;. We consider uncertainty over:</p>
+<p>1) Outcome: we can&rsquo;t know what&rsquo;s going to happen due to indeterminacy of the world
+2) Probability: we can&rsquo;t know how likely an event is due to a lack of knowledge. This is where credal sets come in.
+3) Possibilities: we don&rsquo;t know enough to even bound the set of outcomes, the true &ldquo;unknown unknown&rdquo;</p>
+<p>Credal sets form a bridge between the &ldquo;known unknown&rdquo; and the &ldquo;unknown unknown&rdquo;. You can do normal science over credal sets, which could be thought of as competing instantiations of a paradigm. You can&rsquo;t do normal science in the absence of a credal set, since you now have nothing to test. Only a conjecture into the &ldquo;unknown unknown&rdquo; gets you to the next breakthrough.</p>
+<h3 id="wrapping-it-up">Wrapping it up<a class="header-anchor" href="#wrapping-it-up" title="Link to this section">#</a></h3>
+<p>Maybe Rumsfeld was talking about imprecise probabilities when he made his matrix, maybe he wasn&rsquo;t. He wasn&rsquo;t. Considering the things we know, even if it&rsquo;s just a grab-bag of potential worlds, lets us make decisions even in the absence of evidence. There&rsquo;s a reason that metaphysics allows for the proof of statements based on conceivability and not necessity. Also, if we have language to describe these uncertain stiuations, it becomes a tool that people can use to better explain their decision-making. I think credal sets should be taught in undergraduate probability courses. It&rsquo;s a better alternative to the current state, having economists, psychologists, and statisticians who apply probability in inappropriate settings to disastrous effects.</p>
+<p>If any of this seems wrong, email me.</p>]]></content>
+    
+  </entry>
+  
+  <entry>
     <title>Cross-Validation: What Does It Estimate and How Well Does It Do It?</title>
-    <link href="https://ajajodia.github.io/wiki/paper_notes/DS6400/1_cross_validation/" rel="alternate" type="text/html"/>
-    <id>https://ajajodia.github.io/wiki/paper_notes/DS6400/1_cross_validation/</id>
+    <link href="https://ajajodia.github.io/notes/paper_notes/DS6400/1_cross_validation/" rel="alternate" type="text/html"/>
+    <id>https://ajajodia.github.io/notes/paper_notes/DS6400/1_cross_validation/</id>
     <published>2026-11-29T21:50:09Z</published>
     <updated>2026-11-29T21:50:09Z</updated>
     

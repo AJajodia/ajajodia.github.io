@@ -1,3 +1,4 @@
 /about/
-/wiki/home/
-/wiki/paper_notes/DS6400/1_cross_validation/
+/notes/home/
+/notes/in_progress/Imprecise-Probabilities/
+/notes/paper_notes/DS6400/1_cross_validation/

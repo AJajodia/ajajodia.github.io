@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>imprecise-probabilities - Anu Jajodia</title>
+
+    <!-- Description for search engines -->
+    
+    <meta name="description" content="A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that...">
+    
+
+    <!-- Open Graph (Facebook, LinkedIn, etc.) -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="imprecise-probabilities">
+    
+    <meta property="og:description" content="A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that...">
+    
+    <meta property="og:url" content="https://ajajodia.github.io/notes/in_progress/Imprecise-Probabilities/">
+    
+    <meta property="og:image" content="https://ajajodia.github.io/assets/profile/profile-square.jpg">
+    
+    <meta property="og:site_name" content="Anu Jajodia">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="imprecise-probabilities">
+    
+    <meta name="twitter:description" content="A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that...">
+    
+    
+    <meta name="twitter:image" content="https://ajajodia.github.io/assets/profile/profile-square.jpg">
+    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/static/main.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.0/dist/katex.min.css">
+
+    <!-- Atom Feed autodiscovery -->
+    
+    <link rel="alternate" type="application/atom+xml" title="Anu Jajodia" href="https://ajajodia.github.io/feed.xml">
+    
+</head>
+<body>
+    <nav class="top-nav">
+        
+            
+            <a href="/about/">
+                
+                    About
+                
+            </a>
+        
+            <span class="nav-separator">·</span>
+            <a href="/notes/home/">
+                
+                    Notes
+                
+            </a>
+        
+    </nav>
+
+    
+    <div class="search-overlay" data-search-overlay hidden>
+        <div class="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+            <input type="search" class="search-input" placeholder="Search pages…" autocomplete="off"
+                   spellcheck="false" aria-label="Search query" data-search-input>
+            <ul class="search-results" data-search-results></ul>
+            <p class="search-empty" data-search-empty hidden>No matching pages.</p>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var overlay = document.querySelector("[data-search-overlay]");
+            if (!overlay) return;
+            var input = overlay.querySelector("[data-search-input]");
+            var list = overlay.querySelector("[data-search-results]");
+            var empty = overlay.querySelector("[data-search-empty]");
+            var indexUrl = "/notes/search.json";
+            var pages = null, loading = false, active = -1;
+
+            function loadIndex() {
+                if (pages || loading) return;
+                loading = true;
+                fetch(indexUrl).then(function (r) { return r.json(); }).then(function (data) {
+                    pages = data;
+                    if (overlay.getAttribute("hidden") === null) render(input.value);
+                }).catch(function () { loading = false; });
+            }
+
+            function score(page, q) {
+                var title = (page.title || "").toLowerCase();
+                var tags = (page.tags || []).join(" ").toLowerCase();
+                var content = (page.content || "").toLowerCase();
+                if (title.indexOf(q) === 0) return 4;
+                if (title.indexOf(q) !== -1) return 3;
+                if (tags.indexOf(q) !== -1) return 2;
+                if (content.indexOf(q) !== -1) return 1;
+                return 0;
+            }
+
+            function render(query) {
+                var q = query.trim().toLowerCase();
+                list.innerHTML = "";
+                active = -1;
+                if (!q) { empty.setAttribute("hidden", ""); return; }
+                if (!pages) { loadIndex(); return; }
+                var matches = pages.map(function (p) { return { p: p, s: score(p, q) }; })
+                    .filter(function (m) { return m.s > 0; })
+                    .sort(function (a, b) { return b.s - a.s || a.p.title.localeCompare(b.p.title); })
+                    .slice(0, 12);
+                if (!matches.length) { empty.removeAttribute("hidden"); return; }
+                empty.setAttribute("hidden", "");
+                matches.forEach(function (m) {
+                    var li = document.createElement("li");
+                    var a = document.createElement("a");
+                    a.href = m.p.url;
+                    a.className = "search-result";
+                    a.textContent = m.p.title;
+                    li.appendChild(a);
+                    list.appendChild(li);
+                });
+            }
+
+            function setActive(next) {
+                var items = list.querySelectorAll(".search-result");
+                if (!items.length) return;
+                if (active >= 0 && items[active]) items[active].classList.remove("is-active");
+                active = (next + items.length) % items.length;
+                items[active].classList.add("is-active");
+                items[active].scrollIntoView({ block: "nearest" });
+            }
+
+            function open() {
+                overlay.removeAttribute("hidden");
+                document.body.classList.add("search-open");
+                input.value = "";
+                render("");
+                loadIndex();
+                input.focus();
+            }
+            function close() {
+                overlay.setAttribute("hidden", "");
+                document.body.classList.remove("search-open");
+            }
+
+            document.querySelectorAll("[data-search-open]").forEach(function (btn) {
+                btn.addEventListener("click", open);
+            });
+            input.addEventListener("input", function () { render(input.value); });
+            overlay.addEventListener("mousedown", function (e) {
+                if (e.target === overlay) close();
+            });
+            input.addEventListener("keydown", function (e) {
+                var items = list.querySelectorAll(".search-result");
+                if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+                else if (e.key === "Enter") {
+                    if (active >= 0 && items[active]) { window.location.href = items[active].href; }
+                    else if (items[0]) { window.location.href = items[0].href; }
+                }
+            });
+            document.addEventListener("keydown", function (e) {
+                var isOpen = overlay.getAttribute("hidden") === null;
+                if (e.key === "Escape" && isOpen) { close(); return; }
+                var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) ||
+                    document.activeElement.isContentEditable;
+                if (!isOpen && !typing && (e.key === "/" ||
+                    ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"))) {
+                    e.preventDefault();
+                    open();
+                }
+            });
+        })();
+    </script>
+    
+
+    <article>
+        
+<header>
+    <h1>imprecise-probabilities</h1>
+    
+    <p class="page-dates">
+        
+        
+    </p>
+    
+</header>
+
+
+
+<section class="content">
+    <p>A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that he recommended I read over the summer, made me think about the war in Iraq. These are basically reading notes and lecture notes, specifically how they slot into the overall &ldquo;decision-making under uncertainty&rdquo; framework in my head.</p>
+<h3 id="known-unknowns-and-inference">&ldquo;Known Unknowns&rdquo; and Inference<a class="header-anchor" href="#known-unknowns-and-inference" title="Link to this section">#</a></h3>
+<p>Donald Rumsfeld made the following statement at a DoD briefing in 2002:</p>
+<blockquote>
+<p>Reports that say that something hasn&rsquo;t happened are always interesting to me, because as we know, there are known knowns; there are things we know we know. We also know there are known unknowns; that is to say we know there are some things we do not know. But there are also unknown unknowns—the ones we don&rsquo;t know we don&rsquo;t know. And if one looks throughout the history of our country and other free countries, it is the latter category that tends to be the difficult ones.</p>
+</blockquote>
+<p>While maybe not convincing enough to justify a war in Iraq, Rumsfeld&rsquo;s quote rings true in statistics, economics, psychology, really any field that has to contend with uncertainty in inference (basically any field that uses statistics in some way, plus philosophy).</p>
+<p>There are lots of things we don&rsquo;t know in decision-making. Under this uncertainty, many people appeal to probability, even subconsciously, to help them out. If I&rsquo;m reasonably sure that it&rsquo;s going to rain today, I&rsquo;ll pack an umbrella. I don&rsquo;t know for sure that it will or won&rsquo;t rain, but I can make a guess&mdash;based on the sky, the weather app, a gut feeling&mdash;that it will. <em>Subjective probability</em> is defined by some personal degree of belief in the outcome of an event. For statisticians, this usually means applying Bayes&rsquo; Rule. Starting with a <em>prior</em> distribution over an outcome, we update with data and obtain a <em>posterior</em> distribution. Bayes&rsquo; Rule is valid regardless of the subjectivity of the event, but it&rsquo;s the common framework for implementing subjectivity.</p>
+<h3 id="axioms-in-subjective-probability">Axioms in Subjective Probability<a class="header-anchor" href="#axioms-in-subjective-probability" title="Link to this section">#</a></h3>
+<p>If it isn&rsquo;t Bayes&rsquo;, what is subjective probability? Avid gambler and economist (Venn diagram?) Frank Ramsey (and his Italian Leibniz Bruno de Finetti) tried to answer this question rigorously in 1926 with betting. Putting it plainly, Ramsey argued that subjective probability is synonymous with betting coherently. In hindsight, it&rsquo;s obvious. Betting games are the canonical example of expectation for high schoolers and undergrads. Rationally, no one plays games they expect to lose. Formalization of rational subjective probability, though, comes with all sorts of externalities.</p>
+<p>Pawitan and Lee (2024) give two statements formalizing Ramsey and de Finetti&rsquo;s thinking, the first being the coherency axiom:</p>
+<blockquote>
+<p>No rational person will make a betting strategy that is guaranteed to lose money.</p>
+</blockquote>
+<p>This is the obvious part. The less-obvious part is the result:</p>
+<blockquote>
+<p>A betting strategy is coherent if and only if it follows the axioms of (finitely additive) probability.</p>
+</blockquote>
+<p>Known as the Ramsey-de Finetti Theorem, this is a stronger result. We can show this in the following way, also from P&amp;L. For an event G, we might think about a bookie setting the price of tickets for events G and not G, respectively $\alpha$ and $\beta$. They are willing to buy and sell at those prices. Then we have the expectation from buying both tickets (or the opposite from selling):
+$$
+(1-\alpha)\mathbb{P}(G) - \alpha\mathbb{P}(G^c) + (1 - \beta)\mathbb{P}(G^c) - \beta\mathbb{P}(G)
+$$
+which reduces to $1 - \alpha - \beta$ . If the tickets are priced higher than 1, then we sell tickets. If they&rsquo;re less, we buy tickets. This is the &ldquo;Dutch Book&rdquo;. The bookie is going to lose money if $\alpha + \beta \neq 1$. The prices are literally subjective probabilities and, as shown through this rational betting process, must satisfy additivity. </p>
+<p>Jonathan Lafky, one of my economics professors at Carleton College, has a great example of where this matters in publishing. He says that when he wants to know what to expect with publication outcomes, he thinks about a bet over the possibilities: reject or accept. Knowing that his initial judgments might not be reasonable, he tweaks his probabilities until they respect coherency. In that way, the coherency axiom isn&rsquo;t just a way to understand the decision-making of others, it&rsquo;s also a tool that we can take advantage of when making our own decisions.</p>
+<p>Finally, Savage&rsquo;s Decision Theory fully codifies the relationship between probability and utility, giving the following relation for the expected utility $\mathcal{U}(\mathbf{f})$, where $\mathbf{f}$ is an act (a decision) and $S$ is the set of possible events.</p>
+<p>$$
+\mathcal{U}(\mathbf{f}) = \int_S u (f(s))d\mathbb{P}(s)
+$$
+There are a few necessary axioms for an agent to make rational decisions in this way, but then Savage says that their behavior (decision of $\mathbf{f}$) maximizes expected utility.</p>
+<h3 id="rumsfelds-matrix">Rumsfeld&rsquo;s Matrix<a class="header-anchor" href="#rumsfelds-matrix" title="Link to this section">#</a></h3>
+<p>Even subjective probabilities have their limits, though. Rumsfeld&rsquo;s matrix outlines four quadrants. &ldquo;Known knowns&rdquo; are the easiest to accept at first but actually kind of strange if you think about them. If we take something to be known and we are able to reflect on that knowledge, then we often get back to something we don&rsquo;t know. Philosophy of science has a wealth of takes on how to &ldquo;know&rdquo;, but that&rsquo;s not really the point. Hume&rsquo;s argument is usually good enough for me:</p>
+<blockquote>
+<p>In reality, all arguments from experience are founded on the similarity which we discover among natural objects, and&hellip;from causes which appear similar we expect similar effects. This is the sum of all our experimental conclusions.</p>
+</blockquote>
+<p>All of the things that Rumsfeld could be talking about as &ldquo;known knowns&rdquo; are  subject to Hume&rsquo;s argument, though Hume does admit that he proposed &ldquo;this question&hellip;as much for the sake of information, as with an intention of raising difficulties&rdquo;. It&rsquo;s definitely in the realm of an &ldquo;edgy&rdquo; adolescent devil&rsquo;s advocate argument, but it rings true in general.</p>
+<p>&ldquo;Known unknowns&rdquo; are surprisingly simple. Knowing about the limits in our current knowledge defines Kuhn&rsquo;s normal science. People do normal science to expand the reaches of knowledge into the regions that are supported by theory but not empirical results. It&rsquo;s only when the results are unexplained by existing theory that we break through into the real &ldquo;unknown unknowns&rdquo;, the things we didn&rsquo;t even think to theorize about. &ldquo;Known unknowns&rdquo; maps well onto probability, where parameterizing a distribution gives us a reasonable shape over results, but not the results themselves. This especially rings true in applications of Bayes, where posterior distributions can be theorized to exist and reasonably will have a certain shape, but often do not even have closed form solutions. Treading into the &ldquo;known unknown&rdquo; via Markov Chain Monte Carlo is how we recover understanding about the distribution as a whole.</p>
+<p>&ldquo;Unknown knowns&rdquo; is perhaps the weakest of Rumsfeld&rsquo;s quadrants. It&rsquo;s implied, but he doesn&rsquo;t even deign to mention it in his address. That lets us speculate about what an &ldquo;unknown known&rdquo; could be. It should surely be some kind of knowledge which is hidden to us but that we do have. Some of the recent LLM proofs which merely combine existing results from different parts of the math world are maybe examples of this. Before the LLM made the connection, the validity of the unproven theorem was certainly true. That&rsquo;s true of all theorems which are eventually proven. What changes is our view onto the validity. Without new knowledge&mdash;invention of a novel approach, observation of a new phenomenon, or even proven applications of existing work&mdash;the theorem was already true. Alternatively, any Schrödinger-esque ideas.</p>
+<p>Finally, &ldquo;unknown unknowns&rdquo;, which I touched on before. For me unknown unknowns represent things that are inaccessible to us both empirically and conceptually. We can&rsquo;t even imagine the things that could be. Like Rumsfeld says, that&rsquo;s where it gets a little tricky. Science doesn&rsquo;t see moments like Einstein&rsquo;s Theory of Relativity often, because this sort of even knocks down the establishment. No one wants to be the person who, upon the revelation of a new theory, has their whole work blown up. In some ways, though, the new stuff can mix with the old. Engineers don&rsquo;t calculate the time dilation when they make a new engine, they just use good old Newtonian mechanics.</p>
+<h3 id="imprecise-probabilities">Imprecise Probabilities<a class="header-anchor" href="#imprecise-probabilities" title="Link to this section">#</a></h3>
+<p>Where do imprecise probabilities fit into all of this? Well first, it might be good to define them. Imprecise probabilities are not defined, like normal probabilities, as a single number for each event. Instead, they are given in the form of a &ldquo;credal set&rdquo;. Formally, a credal set is a set of probability measures for an event or random variable. For the outcome of a single event $G$ , you could imagine
+$$
+    \{\mathcal{P_1}(G), \mathcal{P_2}(G), \ldots, \mathcal{P_n}(G) \}
+$$
+However, this is a bit of a simplification, because it could be that the set is continuous and thus uncountable. Let&rsquo;s not get too much into it. If the set is closed and convex, then people often talk about its maximum and minimum, since they fully define the set. They tell us a lot about the decision making process. For the probability of the positive outcome of bet, the minimum gives us a lower bound on the expectation of the bet. Likewise, the maximum gives us an upper bound. </p>
+<p>Importantly, though, to connect back to Ramsey and de Finetti, part of the point is that we don&rsquo;t have any preference or knowledge over the credal set. In describing the behavior of agents and in our own decision-making, sometimes we just don&rsquo;t know about the probability of an event, subjective or otherwise. Consider the following bet, known as the Ellsberg Paradox. We have an urn with 90 balls in it. 30 of those balls are red. The remaining 60 balls are blue and green, but <strong>we don&rsquo;t know how many of each there are.</strong> Then, Ellsberg asks us to consider two possible bets on the color of the next ball pulled from the urn.</p>
+<p>1) Bet A: we win $100 if it's red. $\mathbb{P}(\text{Red}) = \frac{1}{3}$ with certainty.
+2) Bet B: we win $100 dollars if it's blue. $\mathbb{P}(\text{Blue}) = ?$ </p>
+<p>Knowing what we know about imprecise probabilities, $\mathbb{P}(\text{Blue})$ can be described as belonging to the credal set describing the blue ball event. In this case, the credal set is the closed interval $[0, \frac{2}{3}]$. This situation cannot be reduced in any way to a subjective probability by applying Ramsey-de Finetti, since a rational agent has no information over possible probabilities. They wouldn&rsquo;t be able to rationally compare the bets or construct a Dutch Book.</p>
+<p>Ok let&rsquo;s step back a bit. You might argue that there still remains a preference over these two bets. After all, why wouldn&rsquo;t I simply take Bet A and have certainty over my expectation. Well for one, taking Bet A over Bet B implies higher utility, while the utility is unknown. It discounts any possibility that $\mathbb{P}(\text{Blue})$ is greater than $\frac{1}{3}$. <strong>You&rsquo;re not crazy, though.</strong> In experimentation, people do prefer Bet A. Economists formalize this through risk aversion functions, but that&rsquo;s not baked into imprecise probabilities. Without adding assumptions, agents can work off of the minimum and maximum, which definitely explains the behavior of people in this case. With a minimum expected return from Bet A of $33.33 (roughly) and a minimum expected return from Bet B of $0, a preference is obvious.</p>
+<p>Imprecise probabilities give a satisfying conclusion to the extent of Rumsfeld&rsquo;s matrix. We just need to find an ordering of &ldquo;unknownness&rdquo;. We consider uncertainty over:</p>
+<p>1) Outcome: we can&rsquo;t know what&rsquo;s going to happen due to indeterminacy of the world
+2) Probability: we can&rsquo;t know how likely an event is due to a lack of knowledge. This is where credal sets come in.
+3) Possibilities: we don&rsquo;t know enough to even bound the set of outcomes, the true &ldquo;unknown unknown&rdquo;</p>
+<p>Credal sets form a bridge between the &ldquo;known unknown&rdquo; and the &ldquo;unknown unknown&rdquo;. You can do normal science over credal sets, which could be thought of as competing instantiations of a paradigm. You can&rsquo;t do normal science in the absence of a credal set, since you now have nothing to test. Only a conjecture into the &ldquo;unknown unknown&rdquo; gets you to the next breakthrough.</p>
+<h3 id="wrapping-it-up">Wrapping it up<a class="header-anchor" href="#wrapping-it-up" title="Link to this section">#</a></h3>
+<p>Maybe Rumsfeld was talking about imprecise probabilities when he made his matrix, maybe he wasn&rsquo;t. He wasn&rsquo;t. Considering the things we know, even if it&rsquo;s just a grab-bag of potential worlds, lets us make decisions even in the absence of evidence. There&rsquo;s a reason that metaphysics allows for the proof of statements based on conceivability and not necessity. Also, if we have language to describe these uncertain stiuations, it becomes a tool that people can use to better explain their decision-making. I think credal sets should be taught in undergraduate probability courses. It&rsquo;s a better alternative to the current state, having economists, psychologists, and statisticians who apply probability in inappropriate settings to disastrous effects.</p>
+<p>If any of this seems wrong, email me.</p>
+</section>
+
+
+
+
+
+    </article>
+
+    <div class="footer-separator"></div>
+
+    <footer>
+        <p class="footer-text">
+            
+            &copy; 2026 <a href="/about/">Anu Jajodia</a>
+            
+        </p>
+    </footer>
+
+    <!-- KaTeX for math rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.0/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.0/dist/contrib/auto-render.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false,
+                ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+                ignoredClasses: ['no-katex']
+            });
+        });
+    </script>
+</body>
+</html>

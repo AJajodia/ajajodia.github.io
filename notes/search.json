@@ -1,0 +1,18 @@
+[
+  {
+    "title": "imprecise-probabilities",
+    "path": "in_progress/Imprecise Probabilities",
+    "url": "/notes/in_progress/Imprecise-Probabilities/",
+    "content": "A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that he recommended I read over the summer, made me think about the war in Iraq. These are basically reading notes and lecture notes, specifically how they slot into the overall \"decision-making under uncertainty\" framework in my head.\n\n### \"Known Unknowns\" and Inference\n\nDonald Rumsfeld made the following statement at a DoD briefing in 2002:\n\n>Re",
+    "published": "2026-12-01T21:44:26.894974+00:00",
+    "tags": []
+  },
+  {
+    "title": "Cross-Validation: What Does It Estimate and How Well Does It Do It?",
+    "path": "paper_notes/DS6400/1_cross_validation",
+    "url": "/notes/paper_notes/DS6400/1_cross_validation/",
+    "content": "# Summarizing and Replicating: \u2018Cross-Validation: What Does It Estimate and How Well Does It Do It?\u2019\u2019\n\n\nCross validation is thought of as estimating the prediction error of a\nmodel on the data. In other words, how well is the model fit to the\ndata. Bates, Hastie, and Tibshirani show that for linear models, cross\nvalidation instead estimates the average prediction error of models in\ngeneral fit on unseen data from the same population. This problem exists\nfor data splitting, bootstrapping, and Mal",
+    "published": "2026-11-29T21:50:09.661975+00:00",
+    "tags": []
+  }
+]
