@@ -5,7 +5,7 @@
   <link href="https://ajajodia.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://ajajodia.github.io/" rel="alternate" type="text/html"/>
   <id>https://ajajodia.github.io/</id>
-  <updated>2026-12-01T21:44:26Z</updated>
+  <updated>2026-12-01T21:46:37Z</updated>
   
   <author>
     <name>Anu Jajodia</name>
@@ -15,11 +15,11 @@
 
   
   <entry>
-    <title>imprecise-probabilities</title>
+    <title>Imprecise Probabilities and Rumsfeld&#39;s Matrix</title>
     <link href="https://ajajodia.github.io/notes/in_progress/Imprecise-Probabilities/" rel="alternate" type="text/html"/>
     <id>https://ajajodia.github.io/notes/in_progress/Imprecise-Probabilities/</id>
-    <published>2026-12-01T21:44:26Z</published>
-    <updated>2026-12-01T21:44:26Z</updated>
+    <published>2026-12-01T21:46:37Z</published>
+    <updated>2026-12-01T21:46:37Z</updated>
     
     <content type="html"><![CDATA[<p>A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that he recommended I read over the summer, made me think about the war in Iraq. These are basically reading notes and lecture notes, specifically how they slot into the overall &ldquo;decision-making under uncertainty&rdquo; framework in my head.</p>
 <h3 id="known-unknowns-and-inference">&ldquo;Known Unknowns&rdquo; and Inference<a class="header-anchor" href="#known-unknowns-and-inference" title="Link to this section">#</a></h3>

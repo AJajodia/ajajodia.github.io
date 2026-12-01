@@ -1,10 +1,10 @@
 [
   {
-    "title": "imprecise-probabilities",
+    "title": "Imprecise Probabilities and Rumsfeld's Matrix",
     "path": "in_progress/Imprecise Probabilities",
     "url": "/notes/in_progress/Imprecise-Probabilities/",
     "content": "A few weeks ago, Jordan Bryan, one of my professors at UVA Data Science, gave a great talk about imprecise probabilities. This talk, along with a book that he recommended I read over the summer, made me think about the war in Iraq. These are basically reading notes and lecture notes, specifically how they slot into the overall \"decision-making under uncertainty\" framework in my head.\n\n### \"Known Unknowns\" and Inference\n\nDonald Rumsfeld made the following statement at a DoD briefing in 2002:\n\n>Re",
-    "published": "2026-12-01T21:44:26.894974+00:00",
+    "published": "2026-12-01T21:46:37.143092+00:00",
     "tags": []
   },
   {
